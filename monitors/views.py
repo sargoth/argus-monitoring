@@ -1,4 +1,5 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import transaction
 from django.db.models.functions import Lower
 from django.urls import reverse_lazy, reverse
 from django.views.generic.detail import DetailView
@@ -122,11 +123,30 @@ class MonitorUpdateView(LoginRequiredMixin, UpdateView):
 
     def get_queryset(self):
         queryset = super().get_queryset()
+        if self.request.method == "POST":
+            return queryset.filter(owner=self.request.user).select_for_update()
         return queryset.filter(owner=self.request.user)
 
     def get_success_url(self):
         final_url = reverse("monitors:detail_monitor", kwargs={"pk": self.object.pk})
         return final_url
+
+    def post(self, request, *args, **kwargs):
+        with transaction.atomic():
+            return super().post(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        has_url_changed = "url" in form.changed_data
+
+        if has_url_changed:
+            form.instance.status = Monitor.Status.PENDING
+
+        response = super().form_valid(form)
+
+        if has_url_changed:
+            self.object.checks.all().delete()
+
+        return response
 
 
 class MonitorDeleteView(LoginRequiredMixin, DeleteView):

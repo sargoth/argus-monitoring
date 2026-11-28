@@ -3,6 +3,8 @@ from django.core.validators import RegexValidator, MinValueValidator, MaxValueVa
 from django.db import models
 from django.db.models.functions import Lower
 
+from monitors.validators import validate_monitoring_url
+
 
 class Monitor(models.Model):
     class Status(models.TextChoices):
@@ -20,7 +22,10 @@ class Monitor(models.Model):
         help_text="Service name"
     )
     url = models.URLField(
-        validators=[URLValidator(schemes=["http", "https"])],
+        validators=[
+            URLValidator(schemes=["http", "https"]),
+            validate_monitoring_url
+        ],
         help_text="URL or API endpoint that will be checked."
     )
     status = models.CharField(

@@ -91,8 +91,10 @@ def execute_http_check(url: str) -> HttpCheckResult:
             raise ValidationError("Provided hostname IP does not match destination IP.")
     except ValueError:
         selected_ip = sorted(destination_ips, key=lambda x: ip_address(x).version)[0]
-        resolve_collection = [f"{hostname}:{port}:{selected_ip}" \
-                                  if ip_address(selected_ip).version == 4 else f"{hostname}:{port}:[{selected_ip}]"]
+        resolve_collection = (
+            [f"{hostname}:{port}:{selected_ip}" if ip_address(selected_ip).version == 4
+             else f"{hostname}:{port}:[{selected_ip}]"]
+        )
 
     netloc = f"{hostname}:{port}" if ':' not in hostname else f"[{hostname}]:{port}"
     components = (
@@ -106,18 +108,22 @@ def execute_http_check(url: str) -> HttpCheckResult:
 
     def create_socket(purpose, address):
         try:
-            if purpose != pycurl.SOCKTYPE_IPCXN \
-                or address.family not in (socket.AF_INET, socket.AF_INET6) \
-                or address.socktype != socket.SOCK_STREAM \
-                or address.protocol != socket.IPPROTO_TCP:
+            if (
+                purpose != pycurl.SOCKTYPE_IPCXN
+                or address.family not in (socket.AF_INET, socket.AF_INET6)
+                or address.socktype != socket.SOCK_STREAM
+                or address.protocol != socket.IPPROTO_TCP
+            ):
                 return pycurl.SOCKET_BAD
 
             requested_ip = address.addr[0]
             if isinstance(requested_ip, bytes):
                 requested_ip = requested_ip.decode("ascii")
 
-            if ip_address(requested_ip) != ip_address(selected_ip) \
-                or address.addr[1] != port:
+            if (
+                ip_address(requested_ip) != ip_address(selected_ip)
+                or address.addr[1] != port
+            ):
                 return pycurl.SOCKET_BAD
             if address.family == socket.AF_INET6:
                 if address.addr[3] != 0:
@@ -182,15 +188,27 @@ def execute_monitor_check(monitor: Monitor) -> MonitorCheck | None:
         )
 
     with transaction.atomic():
+        try:
+            current_monitor = Monitor.objects.select_for_update().get(pk=monitor.pk)
+        except Monitor.DoesNotExist:
+            return None
+
+        if (
+            not current_monitor.is_enabled
+            or current_monitor.url != monitor.url
+            or current_monitor.updated_at != monitor.updated_at
+        ):
+            return None
+
         monitor_check = MonitorCheck.objects.create(
-            monitor=monitor,
+            monitor=current_monitor,
             is_successful=check.is_successful,
             response_time_ms=check.response_time_ms,
             http_status_code=check.http_status_code,
             error_message=check.error_message
         )
 
-        monitor.status = Monitor.Status.UP if monitor_check.is_successful else monitor.Status.DOWN
-        monitor.save(update_fields=["status"])
+        current_monitor.status = Monitor.Status.UP if monitor_check.is_successful else monitor.Status.DOWN
+        current_monitor.save(update_fields=["status"])
 
     return monitor_check
