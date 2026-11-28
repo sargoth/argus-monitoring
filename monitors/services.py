@@ -1,12 +1,17 @@
 import re
+import socket
+from dataclasses import dataclass
 from ipaddress import ip_address
 from urllib.parse import urlsplit, urlunsplit
 
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
+from django.db import transaction
 
+from monitors.models import MonitorCheck, Monitor
 from monitors.validators import validate_monitoring_url, resolve_public_ips
 import pycurl
+
 
 def normalize_hostname(hostname: str) -> str:
     if not hostname:
@@ -34,17 +39,32 @@ def normalize_hostname(hostname: str) -> str:
         raise ValidationError("Invalid hostname.")
 
 
-def execute_http_check(url: str) -> None:
+@dataclass
+class HttpCheckResult:
+    is_successful: bool
+    response_time_ms: int | None = None
+    http_status_code: int | None = None
+    error_message: str = ""
+
+
+def execute_http_check(url: str) -> HttpCheckResult:
     if any(ch.isspace() or not ch.isprintable() or ch == "\\" for ch in url):
         raise ValidationError("Invalid URL.")
 
     validator = URLValidator(schemes=["http", "https"])
     validator(url)
     validate_monitoring_url(url)
-
     split_url = urlsplit(url)
+
     if not split_url.netloc.isascii():
         raise ValidationError("URL contains non-ASCII characters.")
+
+    hostname_pattern = re.compile(r"[a-zA-Z0-9.-]+(?::[0-9]+)?")
+    ip6_pattern = re.compile(r"\[[a-fA-F0-9:.]+\](?::[0-9]+)?")
+
+    if not hostname_pattern.fullmatch(split_url.netloc) and not ip6_pattern.fullmatch(split_url.netloc):
+        raise ValidationError("Invalid hostname or port.")
+
     scheme = split_url.scheme
     hostname = normalize_hostname(split_url.hostname)
     port = split_url.port
@@ -84,6 +104,33 @@ def execute_http_check(url: str) -> None:
     )
     final_url = urlunsplit(components)
 
+    def create_socket(purpose, address):
+        try:
+            if purpose != pycurl.SOCKTYPE_IPCXN \
+                or address.family not in (socket.AF_INET, socket.AF_INET6) \
+                or address.socktype != socket.SOCK_STREAM \
+                or address.protocol != socket.IPPROTO_TCP:
+                return pycurl.SOCKET_BAD
+
+            requested_ip = address.addr[0]
+            if isinstance(requested_ip, bytes):
+                requested_ip = requested_ip.decode("ascii")
+
+            if ip_address(requested_ip) != ip_address(selected_ip) \
+                or address.addr[1] != port:
+                return pycurl.SOCKET_BAD
+            if address.family == socket.AF_INET6:
+                if address.addr[3] != 0:
+                    return pycurl.SOCKET_BAD
+
+            return socket.socket(
+                family=address.family,
+                type=address.socktype,
+                proto=address.protocol
+            )
+        except (ValueError, IndexError, TypeError, OSError):
+            return pycurl.SOCKET_BAD
+
     curl = pycurl.Curl()
 
     try:
@@ -101,7 +148,49 @@ def execute_http_check(url: str) -> None:
         curl.setopt(pycurl.MAXFILESIZE_LARGE, 1048576)
         curl.setopt(pycurl.USERAGENT, "ArgusMonitoring/1.0")
         curl.setopt(pycurl.WRITEFUNCTION, len)
+        curl.setopt(pycurl.OPENSOCKETFUNCTION, create_socket)
+        try:
+            curl.perform()
+        except pycurl.error as e:
+            return HttpCheckResult(
+                is_successful=False,
+                error_message=f"{e}"
+            )
+        status_code = curl.getinfo(pycurl.RESPONSE_CODE)
+        response_time_ms = round(curl.getinfo(pycurl.STARTTRANSFER_TIME) * 1000)
+        is_successful = 200 <= status_code <= 299
+        return HttpCheckResult(
+            is_successful=is_successful,
+            response_time_ms=response_time_ms,
+            http_status_code=status_code,
+            error_message="" if is_successful else f"Unexpected HTTP status code: {status_code}"
+        )
     finally:
         curl.close()
 
-execute_http_check("http://[2001:4860:4860::8888]")
+
+def execute_monitor_check(monitor: Monitor) -> MonitorCheck | None:
+    if not monitor.is_enabled:
+        return None
+
+    try:
+        check = execute_http_check(monitor.url)
+    except ValidationError as e:
+        check = HttpCheckResult(
+            is_successful=False,
+            error_message=" ".join(e.messages)
+        )
+
+    with transaction.atomic():
+        monitor_check = MonitorCheck.objects.create(
+            monitor=monitor,
+            is_successful=check.is_successful,
+            response_time_ms=check.response_time_ms,
+            http_status_code=check.http_status_code,
+            error_message=check.error_message
+        )
+
+        monitor.status = Monitor.Status.UP if monitor_check.is_successful else monitor.Status.DOWN
+        monitor.save(update_fields=["status"])
+
+    return monitor_check
