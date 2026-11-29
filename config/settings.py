@@ -140,6 +140,17 @@ LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'monitors:list_monitors'
 LOGOUT_REDIRECT_URL = 'accounts:login'
 
+CELERY_BROKER_URL = os.getenv(
+    "CELERY_BROKER_URL",
+    "redis://127.0.0.1:6379/0"
+)
+
+CELERY_BEAT_SCHEDULE = {
+    "dispatch-due-monitor-checks": {
+        "task": "monitors.tasks.dispatch_due_monitor_checks",
+        "schedule": 60
+    }
+}
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 

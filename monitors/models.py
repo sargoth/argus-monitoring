@@ -45,6 +45,18 @@ class Monitor(models.Model):
         auto_now=True,
         help_text="Date and time when the service was last updated."
     )
+    next_check_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        db_index=True,
+        help_text="Date and time of the next scheduled monitoring check."
+    )
+    check_lease_expires_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        db_index=True,
+        help_text="Expiration time of the active monitor check lease."
+    )
     tags = models.ManyToManyField(
         to="Tag",
         related_name="monitors",

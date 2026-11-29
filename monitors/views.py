@@ -138,8 +138,13 @@ class MonitorUpdateView(LoginRequiredMixin, UpdateView):
     def form_valid(self, form):
         has_url_changed = "url" in form.changed_data
 
+        is_being_reactivated = "is_enabled" in form.changed_data and form.cleaned_data["is_enabled"]
+
         if has_url_changed:
             form.instance.status = Monitor.Status.PENDING
+
+        if has_url_changed or is_being_reactivated:
+            form.instance.next_check_at = None
 
         response = super().form_valid(form)
 
