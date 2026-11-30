@@ -36,7 +36,8 @@ ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',')
 # Application definition
 PROJECT_APPS = [
     'accounts',
-    'monitors'
+    'monitors',
+    'incidents'
 ]
 
 INSTALLED_APPS = [

@@ -2,48 +2,6 @@
 
 {% block title %}Your Monitors · Argus Monitoring{% endblock %}
 
-{% block extra_styles %}
-<style>
-    .monitor-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: .5rem;
-        max-width: 100%;
-        padding: .375rem .75rem;
-        border: 1px solid #475569;
-        border-radius: 999px;
-        background: #192430;
-        color: #e2e8f0;
-        font-size: .8125rem;
-        font-weight: 600;
-        line-height: 1.35;
-    }
-
-    .monitor-badge__swatch {
-        width: .875rem;
-        height: .875rem;
-        flex: none;
-        border: 1px solid #94a3b8;
-        border-radius: 50%;
-    }
-
-    .monitor-badge[data-status]::before {
-        content: "";
-        width: .5rem;
-        height: .5rem;
-        flex: none;
-        border-radius: 50%;
-        background: currentColor;
-    }
-
-    .monitor-badge[data-status="up"] { background: #10382a; color: #86efac; border-color: #357754; }
-    .monitor-badge[data-status="down"] { background: #441d25; color: #fda4af; border-color: #9f4758; }
-    .monitor-badge[data-status="pending"] { background: #382c14; color: #fcd34d; border-color: #846526; }
-    .monitor-badge--enabled { background: #103439; color: #99f6e4; border-color: #36777b; }
-    .monitor-badge--disabled { border-style: dashed; color: #cbd5e1; }
-</style>
-{% endblock %}
-
 {% block content %}
 <section aria-labelledby="monitors-heading" class="relative flex flex-1 overflow-hidden">
     <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(45,212,191,0.08),transparent_60%)]"></div>
@@ -72,9 +30,9 @@
                                 <p class="mt-2 text-sm leading-relaxed text-slate-300 [overflow-wrap:anywhere]"><span class="sr-only">Service URL: </span>{{ monitor.url }}</p>
                                 <ul aria-label="Tags" class="mt-4 flex flex-wrap gap-2">
                                     {% for tag in monitor.tags.all %}
-                                        <li class="monitor-badge">
+                                        <li class="argus-badge">
                                             {# Only the swatch uses the tag color; the label always has a high-contrast background. #}
-                                            <span aria-hidden="true" class="monitor-badge__swatch" style="background-color: {{ tag.color }};"></span>
+                                            <span aria-hidden="true" class="argus-badge__swatch" style="background-color: {{ tag.color }};"></span>
                                             <span class="min-w-0 [overflow-wrap:anywhere]">{{ tag.name }}</span>
                                         </li>
                                     {% empty %}
@@ -86,16 +44,16 @@
                                 <div class="min-w-0">
                                     <dt class="text-xs font-medium text-slate-400">Recorded status</dt>
                                     <dd class="mt-2">
-                                        <span class="monitor-badge" data-status="{{ monitor.status }}">{{ monitor.get_status_display }}</span>
+                                        <span class="argus-badge" data-status="{{ monitor.status }}">{{ monitor.get_status_display }}</span>
                                     </dd>
                                 </div>
                                 <div class="min-w-0">
                                     <dt class="text-xs font-medium text-slate-400">Monitoring</dt>
                                     <dd class="mt-2">
                                         {% if monitor.is_enabled %}
-                                            <span class="monitor-badge monitor-badge--enabled">Enabled</span>
+                                            <span class="argus-badge argus-badge--enabled">Enabled</span>
                                         {% else %}
-                                            <span class="monitor-badge monitor-badge--disabled">Disabled</span>
+                                            <span class="argus-badge argus-badge--disabled">Disabled</span>
                                         {% endif %}
                                     </dd>
                                 </div>

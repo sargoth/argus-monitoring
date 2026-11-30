@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.db import transaction
 
+from incidents.services import process_incident
 from monitors.models import MonitorCheck, Monitor
 from monitors.validators import validate_monitoring_url, resolve_public_ips
 import pycurl
@@ -210,5 +211,6 @@ def execute_monitor_check(monitor: Monitor) -> MonitorCheck | None:
 
         current_monitor.status = Monitor.Status.UP if monitor_check.is_successful else monitor.Status.DOWN
         current_monitor.save(update_fields=["status"])
+        process_incident(monitor_check)
 
     return monitor_check

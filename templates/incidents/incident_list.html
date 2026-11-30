@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Incidents · Argus Monitoring{% endblock %}
+
+{% block content %}
+    <section aria-labelledby="incidents-heading" class="relative flex flex-1 overflow-hidden">
+        <div aria-hidden="true"
+             class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(45,212,191,0.08),transparent_60%)]"></div>
+        <div class="relative mx-auto w-full min-w-0 max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
+            <h1 id="incidents-heading" class="text-4xl font-semibold tracking-tight text-white sm:text-5xl">
+                Incidents</h1>
+            <p class="mt-4 max-w-lg text-base leading-relaxed text-slate-400">Track ongoing outages and review when your
+                monitored services recovered.</p>
+
+            <section aria-label="Incident history"
+                     class="mt-9 overflow-hidden rounded-2xl border border-white/10 bg-[#111923] shadow-2xl shadow-black/20">
+                <nav aria-label="Filter by incident status"
+                     class="grid sm:grid-cols-3 gap-3 border-b border-white/8 px-6 py-5 sm:px-8">
+                    <a href="{% url 'incidents:list_incidents' %}" {% if selected_status == 'all' %}
+                       aria-current="page" {% endif %}
+                       class="inline-flex min-h-11 items-center justify-center rounded-lg border px-4 py-2 text-sm
+                        {% if selected_status == 'all' %}
+                        border-teal-300/25 bg-teal-300 font-semibold text-slate-950
+                        {% else %}
+                        border-white/15 font-medium text-slate-200 hover:border-teal-300/50 hover:text-teal-200{% endif %}">All
+                        Incidents</a>
+                    <a href="?status=ongoing" {% if selected_status == 'ongoing' %}
+                       aria-current="page" {% endif %}
+                       class="inline-flex min-h-11 items-center justify-center rounded-lg border px-4 py-2 text-sm
+                        {% if selected_status == 'ongoing' %}
+                        border-teal-300/25 bg-teal-300 font-semibold text-slate-950
+                        {% else %}
+                        border-white/15 font-medium text-slate-200 hover:border-teal-300/50 hover:text-teal-200{% endif %}">Ongoing</a>
+                    <a href="?status=resolved" {% if selected_status == 'resolved' %}
+                       aria-current="page" {% endif %}
+                       class="inline-flex min-h-11 items-center justify-center rounded-lg border px-4 py-2 text-sm
+                        {% if selected_status == 'resolved' %}
+                        border-teal-300/25 bg-teal-300 font-semibold text-slate-950
+                        {% else %}
+                        border-white/15 font-medium text-slate-200 hover:border-teal-300/50 hover:text-teal-200{% endif %}">Resolved</a>
+                </nav>
+                {% if incidents %}
+                    <div role="region" aria-label="Incident table" tabindex="0" class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-200">
+                            <caption class="sr-only">Incident history with timestamps in UTC</caption>
+                            <thead class="bg-white/[0.02] text-slate-300">
+                            <tr>
+                                <th scope="col" class="px-6 py-4">Monitor</th>
+                                <th scope="col" class="px-6 py-4">Status</th>
+                                <th scope="col" class="px-6 py-4">Started (UTC)</th>
+                                <th scope="col" class="px-6 py-4">Resolved (UTC)</th>
+                                <th scope="col" class="px-6 py-4">Details</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+
+                            {% for incident in incidents %}
+                                <tr class="border-t border-white/8">
+                                    <th scope="row"
+                                        class="px-6 py-5 font-semibold text-white">{{ incident.monitor.name }}</th>
+                                    <td class="px-6 py-5">
+                                        {% if incident.resolved_at %}
+                                            <span class="argus-badge" data-status="resolved">Resolved</span>
+                                        {% else %}
+                                            <span class="argus-badge" data-status="ongoing">Ongoing</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="whitespace-nowrap px-6 py-5">
+                                        <time datetime="{{ incident.started_at|date:'c' }}">{{ incident.started_at|date:"M j, Y - H:i" }}</time>
+                                    </td>
+                                    <td class="whitespace-nowrap px-6 py-5">
+                                        {% if incident.resolved_at %}
+                                            <time datetime="{{ incident.resolved_at|date:'c' }}">{{ incident.resolved_at|date:"M j, Y - H:i" }}</time>
+                                        {% else %}
+                                            Awaiting recovery
+                                        {% endif %}
+                                    </td>
+                                    <td class="px-6 py-5"><a href="{% url 'incidents:detail_incident' incident.pk %}"
+                                                             class="rounded-sm font-semibold text-teal-300 underline underline-offset-4 hover:text-teal-200">View
+                                        incident<span class="sr-only"> #{{ incident.pk }}</span></a></td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if is_paginated %}
+                        <nav aria-label="Incident pagination"
+                             class="flex flex-col items-center justify-between gap-4 border-t border-white/8 px-6 py-5 sm:flex-row sm:px-8">
+                            <p class="text-sm text-slate-400">
+                                Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                                of {{ paginator.count }} incidents</p>
+                            <div class="flex flex-wrap items-center justify-center gap-3">
+                                {% if page_obj.has_previous %}
+                                    <a href="{% querystring page=page_obj.previous_page_number %}" rel="prev"
+                                       class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-teal-300/50 hover:text-teal-200">Previous</a>
+                                {% endif %}
+                                <span aria-current="page"
+                                      class="rounded-lg border border-teal-300/25 bg-teal-300/10 px-4 py-3 text-sm font-medium text-teal-200">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+                                {% if page_obj.has_next %}
+                                    <a href="{% querystring page=page_obj.next_page_number %}" rel="next"
+                                       class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-teal-300/50 hover:text-teal-200">Next</a>
+                                {% endif %}
+                            </div>
+                        </nav>
+                    {% endif %}
+                {% else %}
+                    <div class="px-6 py-12 text-center sm:px-8 sm:py-16">
+                        <h2 class="text-lg font-semibold text-white">No incidents to show</h2>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-400">Incidents matching the selected
+                            status will appear here.</p>
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+    </section>
+{% endblock %}

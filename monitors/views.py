@@ -150,6 +150,7 @@ class MonitorUpdateView(LoginRequiredMixin, UpdateView):
 
         if has_url_changed:
             self.object.checks.all().delete()
+            self.object.incidents.all().delete()
 
         return response
 

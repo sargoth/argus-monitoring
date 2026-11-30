@@ -27,3 +27,57 @@ body { background: #0b1017; color: #e2e8f0; font-family: ui-sans-serif, system-u
 .field-help a { color: #5eead4; text-decoration: underline; }
 .field-errors { color: #fda4af; font-size: .8rem; line-height: 1.5; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+
+.argus-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    max-width: 100%;
+    padding: .375rem .75rem;
+    border: 1px solid #475569;
+    border-radius: 999px;
+    background: #192430;
+    color: #e2e8f0;
+    font-size: .8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.argus-badge__swatch {
+    width: .875rem;
+    height: .875rem;
+    flex: none;
+    border: 1px solid #94a3b8;
+    border-radius: 50%;
+}
+
+.argus-badge[data-status]::before {
+    content: "";
+    width: .5rem;
+    height: .5rem;
+    flex: none;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.argus-badge[data-status="up"] { background: #10382a; color: #86efac; border-color: #357754; }
+.argus-badge[data-status="resolved"] { background: #10382a; color: #86efac; border-color: #357754; }
+.argus-badge[data-status="down"] { background: #441d25; color: #fda4af; border-color: #9f4758; }
+.argus-badge[data-status="ongoing"] { background: #441d25; color: #fda4af; border-color: #9f4758; }
+.argus-badge[data-status="pending"] { background: #382c14; color: #fcd34d; border-color: #846526; }
+.argus-badge--enabled { background: #103439; color: #99f6e4; border-color: #36777b; }
+.argus-badge--disabled { border-style: dashed; color: #cbd5e1; }
+
+.detail-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: 1.5rem; }
+.detail-meta dt { color: #cbd5e1; font-size: .875rem; }
+.detail-meta dd { margin-top: .5rem; }
+.check-history { overflow-x: auto; }
+.check-history:focus-visible { outline: 2px solid #5eead4; outline-offset: -2px; }
+.check-history table { width: 100%; border-collapse: collapse; text-align: left; color: #e2e8f0; font-size: .875rem; }
+.check-history th, .check-history td { padding: 1rem 1.5rem; vertical-align: top; }
+.check-history th { background: #192430; white-space: nowrap; color: #cbd5e1; }
+.check-history td { border-top: 1px solid #334155; }
+.check-history time { white-space: nowrap; }
+.check-error { min-width: 12rem; overflow-wrap: anywhere; }
+.delete-action { background-color: #fda4af; color: #0f172a; }
+.delete-action:hover { background-color: #fecdd3; }

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Incident {{ incident.pk }} · Argus Monitoring{% endblock %}
+
+{% block content %}
+    <section aria-labelledby="incident-heading" class="relative flex flex-1 overflow-hidden">
+        <div aria-hidden="true"
+             class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(45,212,191,0.08),transparent_60%)]"></div>
+        <div class="relative mx-auto w-full min-w-0 max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
+            <a href="/incidents/"
+               class="inline-flex items-center gap-2 text-sm font-semibold text-teal-300 hover:text-teal-200"><span
+                    aria-hidden="true">←</span> Back to Incidents</a>
+            <header class="mt-6 flex flex-wrap items-center gap-4">
+                <h1 id="incident-heading" class="text-4xl font-semibold tracking-tight text-white sm:text-5xl">Incident
+                    #1042</h1>
+                <!-- Resolved incident -->
+                <span class="inline-flex items-center gap-2 rounded-full border border-teal-300/25 bg-teal-300/10 text-teal-200 px-3 py-1 text-sm font-semibold"><span
+                        aria-hidden="true">●</span>Resolved</span>
+                <!-- Ongoing alternative
+                <span class="inline-flex items-center gap-2 rounded-full border border-rose-400/25 bg-rose-400/10 text-rose-200 px-3 py-1 text-sm font-semibold"><span aria-hidden="true">●</span>Ongoing</span>
+                -->
+            </header>
+
+            <section aria-labelledby="monitor-heading"
+                     class="mt-9 overflow-hidden rounded-2xl border border-white/10 bg-[#111923] shadow-2xl shadow-black/20">
+                <div class="flex flex-col justify-between gap-6 border-b border-white/8 px-6 py-6 sm:flex-row sm:items-center sm:px-8">
+                    <div class="min-w-0">
+                        <p class="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-teal-300">Associated
+                            monitor</p>
+                        <h2 id="monitor-heading" class="text-lg font-semibold text-white">Beacon Checkout</h2>
+                        <p class="mt-2 text-sm text-slate-300 [overflow-wrap:anywhere]">
+                            https://checkout.beacon.example/health</p>
+                    </div>
+                    <a href="/monitors/27/"
+                       class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-teal-300/50 hover:text-teal-200">View
+                        monitor details</a>
+                </div>
+                <dl class="grid gap-6 px-6 py-6 sm:grid-cols-3 sm:px-8">
+                    <div>
+                        <dt class="text-sm text-slate-400">Started (UTC)</dt>
+                        <dd class="mt-2 font-semibold text-slate-200">
+                            <time datetime="2026-11-28T09:42:00Z">Nov 28, 2026 · 09:42</time>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm text-slate-400">Resolved (UTC)</dt>
+                        <dd class="mt-2 font-semibold text-slate-200">
+                            <time datetime="2026-11-28T10:18:00Z">Nov 28, 2026 · 10:18</time>
+                        </dd>
+                        <!-- Ongoing alternative
+                        <dd class="mt-2 font-semibold text-slate-200">Awaiting recovery</dd>
+                        -->
+                    </div>
+                    <div>
+                        <dt class="text-sm text-slate-400">Duration</dt>
+                        <dd class="mt-2 font-semibold text-slate-200">
+                            <time datetime="PT36M">36 minutes</time>
+                        </dd>
+                        <!-- Ongoing alternative as of 10:07 UTC
+                        <dd class="mt-2 font-semibold text-slate-200"><time datetime="PT25M">25 minutes so far</time></dd>
+                        -->
+                    </div>
+                </dl>
+            </section>
+        </div>
+    </section>
+{% endblock %}
