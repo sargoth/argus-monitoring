@@ -37,7 +37,8 @@ ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',')
 PROJECT_APPS = [
     'accounts',
     'monitors',
-    'incidents'
+    'incidents',
+    'status_pages'
 ]
 
 INSTALLED_APPS = [
@@ -136,6 +137,9 @@ STATICFILES_DIRS = [
     BASE_DIR / 'static'
 ]
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'monitors:list_monitors'

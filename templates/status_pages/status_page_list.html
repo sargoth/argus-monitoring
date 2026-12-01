@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Status Pages · Argus Monitoring{% endblock %}
+
+{% block content %}
+    <section aria-labelledby="pages-title"
+             class="mx-auto w-full min-w-0 max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
+        <header class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+            <div>
+                <h1 id="pages-title" class="text-4xl font-semibold tracking-tight text-white sm:text-5xl">Your Status
+                    Pages</h1>
+                <p class="mt-4 text-slate-400">Choose which services to share and manage their public status pages.</p>
+            </div>
+            <a href="{% url 'status_pages:create_status_page' %}"
+               class="inline-flex items-center justify-center rounded-xl bg-teal-300 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-teal-200">Create
+                Status Page</a>
+        </header>
+        {% if status_pages %}
+            <div class="mt-9 overflow-hidden rounded-2xl border border-white/10 bg-[#111923]">
+                <div class="check-history" tabindex="0" role="region" aria-label="Your status pages">
+                    <table>
+                        <caption class="sr-only">Status page configurations and management actions</caption>
+                        <thead>
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Slug</th>
+                            <th scope="col">Publication</th>
+                            <th scope="col">Monitors</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for status_page in status_pages %}
+                            <tr>
+                                <td class="font-semibold">{{ status_page.name }}</td>
+                                <td>{{ status_page.slug }}</td>
+                                <td>
+                                    {% if status_page.is_published %}
+                                        <span class="argus-badge argus-badge--enabled">Published</span>
+                                    {% else %}
+                                        <span class="argus-badge argus-badge--disabled">Unpublished</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ status_page.monitors.count }}</td>
+                                <td>
+                                    <div class="flex gap-4">
+                                        <a class="text-sm font-semibold text-teal-300 hover:text-teal-200"
+                                           href="{% url 'status_pages:detail_status_page' status_page.pk %}">View<span
+                                                class="sr-only"> {{ status_page.name }}</span></a>
+                                        <a class="text-sm font-semibold text-teal-300 hover:text-teal-200"
+                                           href="{% url 'status_pages:edit_status_page' status_page.pk %}">Edit<span
+                                                class="sr-only"> {{ status_page.name }}</span></a>
+                                        <a class="text-sm font-semibold text-teal-300 hover:text-teal-200"
+                                           href="{% url 'status_pages:delete_status_page' status_page.pk %}">Delete<span
+                                                class="sr-only"> {{ status_page.name }}</span></a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if is_paginated %}
+                    <nav aria-label="Status page pagination"
+                         class="flex flex-col items-center justify-between gap-4 border-t border-white/8 px-6 py-5 sm:flex-row sm:px-8">
+                        <p class="text-sm text-slate-400">
+                            Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                            of {{ paginator.count }} status pages</p>
+                        <div class="flex flex-wrap items-center justify-center gap-3">
+                            {% if page_obj.has_previous %}
+                                <a href="{% querystring page=page_obj.previous_page_number %}" rel="prev"
+                                   class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-teal-300/50 hover:text-teal-200">Previous</a>
+                            {% endif %}
+                            <span aria-current="page"
+                                  class="rounded-lg border border-teal-300/25 bg-teal-300/10 px-4 py-3 text-sm font-medium text-teal-200">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+                            {% if page_obj.has_next %}
+                                <a href="{% querystring page=page_obj.next_page_number %}" rel="next"
+                                   class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-teal-300/50 hover:text-teal-200">Next</a>
+                            {% endif %}
+                        </div>
+                    </nav>
+                {% endif %}
+            </div>
+        {% else %}
+            <div
+                    class="mt-9 text-center rounded-2xl border border-white/10 bg-[#111923] p-6 shadow-2xl shadow-black/20 sm:p-8">
+                <h2 class="text-lg font-semibold tracking-tight text-white">No status pages yet</h2>
+                <p class="my-4 text-slate-400">Create your first page to share service availability with your
+                    customers.</p>
+                <a href="{% url 'status_pages:create_status_page' %}"
+                   class="inline-flex items-center justify-center rounded-xl bg-teal-300 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-teal-200">Create
+                    Status Page</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

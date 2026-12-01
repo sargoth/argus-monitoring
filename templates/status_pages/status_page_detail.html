@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Status Pages · Argus Monitoring{% endblock %}
+
+{% block content %}
+    <section class="mx-auto w-full min-w-0 max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20" aria-labelledby="page-name">
+        <a href="{% url 'status_pages:list_status_pages' %}"
+           class="text-sm font-semibold text-teal-300 hover:text-teal-200">← Back to Status
+            Pages</a>
+        <header class="mt-6 flex flex-wrap items-center gap-4">
+            {% if status_page.logo %}
+                <img src="{{ status_page.logo.url }}"
+                     alt="Status Page Logo"
+                     class="size-14 rounded-xl object-contain">
+            {% endif %}
+            <h1 id="page-name"
+                class="text-4xl font-semibold tracking-tight text-white sm:text-5xl">{{ status_page.name }}</h1>
+            {% if status_page.is_published %}
+                <span class="argus-badge argus-badge--enabled">Published</span>
+            {% else %}
+                <span class="argus-badge argus-badge--disabled">Unpublished</span>
+            {% endif %}
+        </header>
+        <div class="mt-6 flex flex-wrap gap-3">
+            <a href="{% url 'status_pages:edit_status_page' status_page.pk %}"
+               class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 hover:border-teal-300/50">Edit
+                Status Page</a>
+            <a href="{% url 'status_pages:delete_status_page' status_page.pk %}"
+               class="inline-flex min-h-11 items-center justify-center rounded-lg delete-action px-4 py-2 text-sm font-semibold">Delete
+                Status Page</a>
+        </div>
+        <section class="mt-9 rounded-2xl border border-white/10 bg-[#111923] p-6 shadow-2xl shadow-black/20 sm:p-8">
+            <h2 class="text-lg font-semibold tracking-tight text-white">Page information</h2>
+            {% if status_page.description %}
+                <p class="mt-4 text-slate-300">{{ status_page.description }}</p>
+            {% endif %}
+            <dl class="detail-meta mt-6">
+                <div>
+                    <dt>Public URL</dt>
+                    {% if status_page.is_published %}
+                        <dd class="wrap-anywhere">{% url 'status_pages:public_status_page' status_page.slug %}</dd>
+                        <dd><a href="{% url 'status_pages:public_status_page' status_page.slug %}"
+                               class="text-sm font-semibold text-teal-300 hover:text-teal-200">View Public Page</a></dd>
+                    {% else %}
+                        <dd class="text-sm text-slate-400">This URL becomes accessible when you publish the page.
+                        </dd>
+                    {% endif %}
+                </div>
+                <div>
+                    <dt>Created</dt>
+                    <dd>
+                        <time datetime="{{ status_page.created_at|date:'c' }}">{{ status_page.created_at|date:"M j, Y - H:i" }}</time>
+                    </dd>
+                </div>
+                <div>
+                    <dt>Last modified</dt>
+                    <dd>
+                        <time datetime="{{ status_page.updated_at|date:'c' }}">{{ status_page.updated_at|date:"M j, Y - H:i" }}</time>
+                    </dd>
+                </div>
+            </dl>
+        </section>
+        <section class="mt-6 rounded-2xl border border-white/10 bg-[#111923] p-6 shadow-2xl shadow-black/20 sm:p-8">
+            <h2 class="text-lg font-semibold tracking-tight text-white">Associated monitors</h2>
+            {% if status_page.monitors.all %}
+                <ul class="mt-4 divide-y divide-white/8">
+                    {% for monitor in status_page.monitors.all %}
+                        <li class="flex flex-wrap items-center justify-between gap-3 py-4">
+                            <span>{{ monitor.name }}</span>
+                            {% if not monitor.is_enabled %}
+                                <span class="argus-badge argus-badge--disabled">Disabled</span>
+                            {% elif monitor.status == "up" %}
+                                <span class="argus-badge" data-status="up">Up</span>
+                            {% elif monitor.status == "down" %}
+                                <span class="argus-badge" data-status="down">Down</span>
+                            {% else %}
+                                <span class="argus-badge" data-status="pending">Pending</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="mt-4 text-slate-400">No monitors selected. Edit this page to add services.</p>
+            {% endif %}
+        </section>
+    </section>
+{% endblock %}
