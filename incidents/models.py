@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
@@ -24,6 +26,12 @@ class Incident(models.Model):
                 name="one_unresolved_incident_per_monitor"
             )
         ]
+
+    @property
+    def duration(self) -> timedelta:
+        if self.resolved_at is not None:
+            return self.resolved_at - self.started_at
+        return timezone.now() - self.started_at
 
     def __str__(self) -> str:
         if self.resolved_at is not None:
