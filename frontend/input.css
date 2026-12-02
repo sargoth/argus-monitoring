@@ -81,3 +81,23 @@ body { background: #0b1017; color: #e2e8f0; font-family: ui-sans-serif, system-u
 .check-error { min-width: 12rem; overflow-wrap: anywhere; }
 .delete-action { background-color: #fda4af; color: #0f172a; }
 .delete-action:hover { background-color: #fecdd3; }
+
+.monitor-create .form-field input { border-color: #64748b; }
+.monitor-create input[aria-invalid="true"] { border-color: #fb7185; }
+.monitor-create input:focus-visible { outline: 2px solid #5eead4; outline-offset: 3px; }
+.monitor-create input[type="checkbox"] { width: 1.15rem; height: 1.15rem; flex: none; accent-color: #5eead4; }
+.monitor-create .tag-options { display: grid; gap: .5rem; max-height: 14rem; overflow-y: auto; padding: .375rem; }
+.monitor-create .tag-option { display: flex; align-items: center; gap: .75rem; padding: .625rem .75rem; border: 1px solid #64748b; border-radius: .65rem; cursor: pointer; }
+.monitor-create .tag-option:has(:checked) { background: #103439; border-color: #5eead4; }
+.monitor-create .cancel-link { border-color: #64748b; }
+
+.monitor-update .form-field input { border-color: #64748b; }
+.monitor-update .form-field [aria-invalid="true"] { border-color: #fb7185; }
+.monitor-update :is(input, select, button, a):focus-visible { outline: 2px solid #5eead4; outline-offset: 3px; }
+.monitor-update input[type="checkbox"] { width: 1.15rem; height: 1.15rem; flex: none; accent-color: #5eead4; }
+.monitor-update select { width: 100%; border: 1px solid #64748b; border-radius: .75rem; background: #0b1017; color: #e2e8f0; padding: .5rem; }
+.monitor-update option { padding: .375rem .5rem; }
+.monitor-update option:checked { background: #245753; color: #fff; }
+.monitor-update button[type="submit"] { background: #5eead4; color: #042f2e; }
+.monitor-update button[type="submit"]:hover { background: #99f6e4; }
+.monitor-update .cancel-link { border-color: #64748b; }

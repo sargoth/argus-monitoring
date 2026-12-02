@@ -1,56 +1,73 @@
-<section class="mx-auto w-full min-w-0 max-w-3xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20" aria-labelledby="form-title">
-    <!-- Create alternative: use Create Status Page, empty initial values, the create URL and a return link to the list. -->
-    <h1 id="form-title" class="text-4xl font-semibold tracking-tight text-white sm:text-5xl">Edit Status Page</h1>
-    <form method="post" enctype="multipart/form-data" action="/status-pages/12/edit/" class="mt-9 space-y-6 rounded-2xl border border-white/10 bg-[#111923] p-6 shadow-2xl shadow-black/20 sm:p-8">
-        <div class="form-field space-y-2">
-            <label for="id_name" class="font-semibold">Name</label>
-            <input id="id_name" name="name" type="text" maxlength="150" required value="Example Company" aria-describedby="name-help">
-            <p id="name-help" class="field-help">Use a name your visitors will recognize.</p>
-        </div>
-        <div class="form-field space-y-2">
-            <label for="id_slug" class="font-semibold">Slug</label>
-            <input id="id_slug" name="slug" type="text" maxlength="150" required value="example-company" aria-describedby="slug-help">
-            <p id="slug-help" class="field-help">Choose a unique public URL ending, using letters, numbers, hyphens or underscores.</p>
-        </div>
-        <!-- Validation alternatives: show the relevant error, add has-errors to its field wrapper,
-             set aria-invalid on the input and include the error ID in aria-describedby. -->
-        <p hidden id="name-error" class="field-errors">Enter a name for this status page.</p>
-        <p hidden id="slug-error" class="field-errors">A status page already uses this slug.</p>
-        <div class="form-field space-y-2">
-            <label for="id_description" class="font-semibold">Description (optional)</label>
-            <textarea name="description" id="id_description" rows="3" maxlength="500" aria-describedby="description-help">Availability of Example Company’s customer-facing services.</textarea>
-            <p id="description-help" class="field-help">Introduce your services in up to 500 characters.</p>
-        </div>
-        <div class="form-field space-y-2">
-            <label for="id_monitors" class="font-semibold">Monitors (optional)</label>
-            <select multiple size="4" name="monitors" id="id_monitors" aria-describedby="monitors-help">
-                <option value="1" selected>Customer portal</option>
-                <option value="2" selected>Payments API</option>
-                <option value="3" selected>Help center</option>
-                <option value="4" selected>Legacy dashboard</option>
-            </select>
-            <p class="field-help" id="monitors-help">Selected monitor names and statuses will be visible publicly when you publish this page.</p>
-        </div>
-        <div class="form-field space-y-2">
-            <label for="id_logo" class="font-semibold">Logo (optional)</label>
-            <!-- Editing with an existing logo: omit this group for a new page or a page without a logo. -->
-            <div class="space-y-2">
-                <p class="text-sm text-slate-400">Current logo</p>
-                <img width="56" height="56" alt="Example Company logo" class="rounded-xl" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Crect width='56' height='56' rx='12' fill='%23103439'/%3E%3Cpath d='M16 40V16h24v5H22v5h14v5H22v4h18v5z' fill='%2399f6e4'/%3E%3C/svg%3E">
-                <input type="checkbox" name="logo-clear" id="logo-clear_id">
-                <label for="logo-clear_id">Remove existing logo</label>
+{% extends "base.html" %}
+
+{% block title %}
+    {% if form.instance.pk %}
+        Edit Status Page · Argus Monitoring
+    {% else %}
+        Create Status Page · Argus Monitoring
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <section class="mx-auto w-full min-w-0 max-w-3xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20" aria-labelledby="form-title">
+        <h1 id="form-title" class="text-4xl font-semibold tracking-tight text-white sm:text-5xl">
+            {% if form.instance.pk %}
+                Edit Status Page
+            {% else %}
+                Create Status Page
+            {% endif %}
+        </h1>
+        <form method="post" enctype="multipart/form-data"
+              class="mt-9 space-y-6 rounded-2xl border border-white/10 bg-[#111923] p-6 shadow-2xl shadow-black/20 sm:p-8">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <ul role="list" class="rounded-lg border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-200">
+                    {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+            {% endif %}
+            <div class="form-field space-y-2">
+                <label for="{{ form.name.id_for_label }}" class="font-semibold">Name</label>
+                {{ form.name }}
+                {% include "partials/feedback.html" with field=form.name %}
             </div>
-            <input type="file" name="logo" id="id_logo" accept="image/png,image/jpeg" aria-describedby="logo-help">
-            <p id="logo-help" class="field-help">Choose a PNG or JPEG up to 2 MB, with maximum dimensions of 1024 × 1024 pixels.</p>
-        </div>
-        <div>
-            <input type="checkbox" id="id_is_published" name="is_published" checked aria-describedby="publication-help">
-            <label for="id_is_published" class="font-semibold">Is published</label>
-            <p class="field-help" id="publication-help">Allow anyone with the public URL to view this page.</p>
-        </div>
-        <div class="flex flex-wrap gap-3">
-            <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-teal-300 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-teal-200">Save</button>
-            <a href="/status-pages/12/" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 hover:border-teal-300/50">Cancel</a>
-        </div>
-    </form>
-</section>
+            <div class="form-field space-y-2">
+                <label for="{{ form.slug.id_for_label }}" class="font-semibold">Slug</label>
+                {{ form.slug }}
+                {% include "partials/feedback.html" with field=form.slug %}
+            </div>
+            <div class="form-field space-y-2">
+                <label for="{{ form.description.id_for_label }}" class="font-semibold">Description (optional)</label>
+                {{ form.description }}
+                {% include "partials/feedback.html" with field=form.description %}
+            </div>
+            <div class="form-field space-y-2">
+                <label for="{{ form.monitors.id_for_label }}" class="font-semibold">Monitors (optional)</label>
+                {{ form.monitors }}
+                {% include "partials/feedback.html" with field=form.monitors %}
+            </div>
+            <div class="form-field space-y-2">
+                <label for="{{ form.logo.id_for_label }}" class="font-semibold">Logo (optional)</label>
+                {{ form.logo }}
+                {% include "partials/feedback.html" with field=form.logo %}
+            </div>
+            <div>
+                <label for="{{ form.is_published.id_for_label }}" class="font-semibold">
+                    {{ form.is_published }} Is published
+                </label>
+                {% include "partials/feedback.html" with field=form.is_published %}
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <button type="submit"
+                        class="inline-flex items-center justify-center rounded-xl bg-teal-300 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-teal-200">
+                    {% if form.instance.pk %} Save {% else %} Create {% endif %}
+                </button>
+                <a href="{% if form.instance.pk %}
+                            {% url 'status_pages:detail_status_page' form.instance.pk %}
+                         {% else %}
+                            {% url 'status_pages:list_status_pages' %}
+                         {% endif %}"
+                   class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 hover:border-teal-300/50">Cancel</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

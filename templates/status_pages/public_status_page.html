@@ -1,33 +1,47 @@
-<article class="mx-auto w-full min-w-0 max-w-3xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20" aria-labelledby="public-name">
-    <header>
-        <!-- Optional company logo -->
-        <img width="56" height="56" alt="" class="rounded-xl" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Crect width='56' height='56' rx='12' fill='%23103439'/%3E%3Cpath d='M16 40V16h24v5H22v5h14v5H22v4h18v5z' fill='%2399f6e4'/%3E%3C/svg%3E">
-        <h1 id="public-name" class="mt-6 text-4xl font-semibold tracking-tight text-white sm:text-5xl">Example Company</h1>
-        <!-- Optional description -->
-        <p class="mt-4 text-slate-400">Availability of Example Company’s customer-facing services.</p>
-    </header>
-    <section class="mt-9 rounded-2xl border border-white/10 bg-[#111923] p-6 shadow-2xl shadow-black/20 sm:p-8" aria-labelledby="service-heading">
-        <h2 id="service-heading" class="text-lg font-semibold tracking-tight text-white">Service status</h2>
-        <ul class="mt-4 divide-y divide-white/8">
-        <li class="flex flex-wrap items-center justify-between gap-3 py-4">
-            <span>Customer portal</span>
-            <span class="argus-badge" data-status="up">Up</span>
-        </li>
-        <li class="flex flex-wrap items-center justify-between gap-3 py-4">
-            <span>Payments API</span>
-            <span class="argus-badge" data-status="down">Down</span>
-        </li>
-        <li class="flex flex-wrap items-center justify-between gap-3 py-4">
-            <span>Help center</span>
-            <span class="argus-badge" data-status="pending">Pending</span>
-        </li>
-        <li class="flex flex-wrap items-center justify-between gap-3 py-4">
-            <span>Legacy dashboard</span>
-            <span class="argus-badge argus-badge--disabled">Disabled</span>
-        </li>
-    </ul>
-        <!-- Empty alternative: display instead of the service list. -->
-        <p hidden class="mt-4 text-slate-400">No services are listed on this page yet.</p>
-    </section>
-    <p class="mt-6 text-center text-xs text-slate-400">Powered by Argus Monitoring</p>
-</article>
+{% extends "base.html" %}
+
+{% block title %}Public Status Page · Argus Monitoring{% endblock %}
+
+{% block content %}
+    <article class="mx-auto w-full min-w-0 max-w-3xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20"
+             aria-labelledby="public-name">
+        <header>
+            {% if status_page.logo %}
+                <img src="{{ status_page.logo.url }}"
+                     alt="Status Page Logo"
+                     class="size-14 rounded-xl object-contain">
+            {% endif %}
+            <h1 id="public-name" class="mt-6 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
+                {{ status_page.name }}
+            </h1>
+            {% if status_page.description %}
+                <p class="mt-4 text-slate-300">{{ status_page.description }}</p>
+            {% endif %}
+        </header>
+        <section class="mt-9 rounded-2xl border border-white/10 bg-[#111923] p-6 shadow-2xl shadow-black/20 sm:p-8"
+                 aria-labelledby="service-heading">
+            <h2 id="service-heading" class="text-lg font-semibold tracking-tight text-white">Service status</h2>
+            {% if public_monitors %}
+                <ul class="mt-4 divide-y divide-white/8">
+                    {% for monitor in public_monitors %}
+                        <li class="flex flex-wrap items-center justify-between gap-3 py-4">
+                            <span>{{ monitor.name }}</span>
+                            {% if not monitor.is_enabled %}
+                                <span class="argus-badge argus-badge--disabled">Disabled</span>
+                            {% elif monitor.status == "up" %}
+                                <span class="argus-badge" data-status="up">Up</span>
+                            {% elif monitor.status == "down" %}
+                                <span class="argus-badge" data-status="down">Down</span>
+                            {% else %}
+                                <span class="argus-badge" data-status="pending">Pending</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="mt-4 text-slate-400">No services are listed on this page yet.</p>
+            {% endif %}
+        </section>
+        <p class="mt-6 text-center text-xs text-slate-400">Powered by Argus Monitoring</p>
+    </article>
+{% endblock %}

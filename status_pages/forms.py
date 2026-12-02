@@ -20,7 +20,7 @@ class StatusPageForm(forms.ModelForm):
 
         self.fields["slug"].help_text = "Used in the public URL of the status page."
         self.fields["monitors"].help_text = "Select the monitors to be shown publicly."
-        self.fields["logo"].help_text = "A PNG or JPEG file with a maximum size of 2MB and 1024 x 1024 pixels."
+        self.fields["logo"].help_text = "A WEBP, PNG, or JPEG file with a maximum size of 2MB and 1024 x 1024 pixels."
         self.fields["is_published"].help_text = "Makes the status page publicly available."
 
     def clean_logo(self):
@@ -31,8 +31,8 @@ class StatusPageForm(forms.ModelForm):
 
         validate_logo_size(logo)
 
-        if logo.image.format not in ["PNG", "JPEG"]:
-            raise ValidationError("Invalid file format. Only PNG and JPEG images are allowed.")
+        if logo.image.format not in ["WEBP", "PNG", "JPEG"]:
+            raise ValidationError("Invalid file format. Only WEBP, PNG, and JPEG images are allowed.")
         if logo.image.width > 1024 or logo.image.height > 1024:
             raise ValidationError("Image cannot exceed 1024 x 1024 pixels.")
 

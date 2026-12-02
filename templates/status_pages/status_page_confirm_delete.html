@@ -1,18 +1,36 @@
-<section class="mx-auto w-full min-w-0 max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20 grid items-center gap-12 lg:grid-cols-2" aria-labelledby="delete-title">
-    <div>
-        <h1 id="delete-title" class="text-4xl font-semibold tracking-tight text-white sm:text-5xl">Delete Status Page</h1>
-        <p class="mt-6 text-slate-400">Check the page name before confirming deletion.</p>
-    </div>
-    <section class="rounded-2xl border border-white/10 bg-[#111923] p-6 shadow-2xl shadow-black/20 sm:p-8">
-        <h2 class="text-lg font-semibold tracking-tight text-white">Confirm deletion</h2>
-        <dl class="mt-6 rounded-xl border border-white/10 bg-[#0b1017] p-5">
-            <dt class="text-sm text-slate-400">Status page name</dt>
-            <dd class="mt-2 font-semibold">Example Company</dd>
-        </dl>
-        <p id="delete-warning" class="mt-5 rounded-lg border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-200">Deletion is permanent. The public URL will become unavailable. Associated monitors will remain in your workspace.</p>
-        <form method="post" action="/status-pages/12/delete/" aria-describedby="delete-warning" class="mt-6 flex flex-wrap gap-3">
-            <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-lg delete-action px-4 py-2 text-sm font-semibold">Delete Status Page</button>
-            <a href="/status-pages/12/" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 hover:border-teal-300/50">Cancel</a>
-        </form>
+{% extends "base.html" %}
+
+{% block title %}Delete Status Page · Argus Monitoring{% endblock %}
+
+{% block content %}
+    <section
+            class="mx-auto w-full min-w-0 max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20 grid items-center gap-12 lg:grid-cols-2"
+            aria-labelledby="delete-title">
+        <div>
+            <h1 id="delete-title" class="text-4xl font-semibold tracking-tight text-white sm:text-5xl">Delete Status
+                Page</h1>
+            <p class="mt-6 text-slate-400">Check the page name before confirming deletion.</p>
+        </div>
+        <section class="rounded-2xl border border-white/10 bg-[#111923] p-6 shadow-2xl shadow-black/20 sm:p-8">
+            <h2 class="text-lg font-semibold tracking-tight text-white">Confirm deletion</h2>
+            <dl class="mt-6 rounded-xl border border-white/10 bg-[#0b1017] p-5">
+                <dt class="text-sm text-slate-400">Status page name</dt>
+                <dd class="mt-2 font-semibold">{{ status_page.name }}</dd>
+            </dl>
+            <p id="delete-warning"
+               class="mt-5 rounded-lg border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-200">Deletion is
+                permanent. The public URL will become unavailable. Associated monitors will remain in your
+                workspace.</p>
+            <form method="post" aria-describedby="delete-warning"
+                  class="mt-6 flex flex-wrap gap-3">
+                {% csrf_token %}
+                <button type="submit"
+                        class="inline-flex min-h-11 items-center justify-center rounded-lg delete-action px-4 py-2 text-sm font-semibold">
+                    Delete Status Page
+                </button>
+                <a href="{% url 'status_pages:detail_status_page' status_page.pk %}"
+                   class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 hover:border-teal-300/50">Cancel</a>
+            </form>
+        </section>
     </section>
-</section>
+{% endblock %}
