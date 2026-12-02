@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Maintenance Windows · Argus Monitoring{% endblock %}
+
+{% block content %}
+    <section class="mx-auto w-full min-w-0 max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
+        <header class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+            <h1 class="text-4xl font-semibold tracking-tight text-white sm:text-5xl">Maintenance Windows</h1>
+            <a href="{% url 'maintenance_windows:create_maintenance_window' %}"
+               class="inline-flex items-center justify-center rounded-xl bg-teal-300 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-teal-200">Create
+                Maintenance Window</a>
+        </header>
+        {% if maintenance_windows %}
+            <div class="mt-9 overflow-hidden rounded-2xl border border-white/10 bg-[#111923]">
+                <div class="check-history" tabindex="0" role="region" aria-label="Maintenance windows">
+                    <table>
+                        <caption class="sr-only">Scheduled maintenance and management actions</caption>
+                        <thead>
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Start time (UTC)</th>
+                            <th scope="col">End time (UTC)</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Monitors</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for window in maintenance_windows %}
+                            <tr>
+                                <td class="font-semibold">{{ window.name }}</td>
+                                <td>
+                                    <time datetime="{{ window.starts_at|date:'c' }}">{{ window.starts_at|date:"M j, Y - H:i" }}</time>
+                                </td>
+                                <td>
+                                    <time datetime="{{ window.ends_at|date:'c' }}">{{ window.ends_at|date:"M j, Y - H:i" }}</time>
+                                </td>
+                                <td>
+                                    {% if window.status == "upcoming" %}
+                                        <span class="argus-badge" data-status="pending">Upcoming</span>
+                                    {% elif window.status == "ongoing" %}
+                                        <span class="argus-badge" data-status="ongoing">Ongoing</span>
+                                    {% else %}
+                                        <span class="argus-badge" data-status="resolved">Completed</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ window.monitors.count }}</td>
+                                <td>
+                                    <div class="flex gap-4">
+                                        <a href="{% url 'maintenance_windows:detail_maintenance_window' window.pk %}"
+                                           class="text-sm font-semibold text-teal-300 hover:text-teal-200">View<span
+                                                class="sr-only"> {{ window.name }}</span></a>
+                                        <a href="{% url 'maintenance_windows:edit_maintenance_window' window.pk %}"
+                                           class="text-sm font-semibold text-teal-300 hover:text-teal-200">Edit<span
+                                                class="sr-only"> {{ window.name }}</span></a>
+                                        <a href="{% url 'maintenance_windows:delete_maintenance_window' window.pk %}"
+                                           class="text-sm font-semibold text-teal-300 hover:text-teal-200">Delete<span
+                                                class="sr-only"> {{ window.name }}</span></a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if is_paginated %}
+                    <nav aria-label="Maintenance pagination"
+                         class="flex flex-col items-center justify-between gap-4 border-t border-white/8 px-6 py-5 sm:flex-row sm:px-8">
+                        <p class="text-sm text-slate-400">Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                            of {{ paginator.count }} maintenance windows</p>
+                        <div class="flex flex-wrap items-center gap-3">
+                            {% if page_obj.has_previous %}
+                                <a href="{% querystring page=page_obj.previous_page_number %}" rel="prev"
+                                   class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-teal-300/50 hover:text-teal-200">Previous</a>
+                            {% endif %}
+                            <span aria-current="page"
+                                  class="rounded-lg border border-teal-300/25 bg-teal-300/10 px-4 py-3 text-sm font-medium text-teal-200">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+                            {% if page_obj.has_next %}
+                                <a href="{% querystring page=page_obj.next_page_number %}" rel="next"
+                                   class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-teal-300/50 hover:text-teal-200">Next</a>
+                            {% endif %}
+                        </div>
+                    </nav>
+                {% endif %}
+            </div>
+        {% else %}
+            <section
+                    class="mt-9 text-center rounded-2xl border border-white/10 bg-[#111923] p-6 shadow-2xl shadow-black/20 sm:p-8">
+                <h2 class="text-lg font-semibold tracking-tight text-white">No maintenance windows yet</h2>
+                <p class="my-4 text-slate-400">Schedule your first maintenance window.</p>
+                <a href="{% url 'maintenance_windows:create_maintenance_window' %}"
+                   class="inline-flex items-center justify-center rounded-xl bg-teal-300 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-teal-200">Create
+                    Maintenance Window</a>
+            </section>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -11,7 +11,8 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('monitors/', include('monitors.urls')),
     path('incidents/', include('incidents.urls')),
-    path('status-pages/',include('status_pages.urls'))
+    path('status-pages/',include('status_pages.urls')),
+    path('maintenance/', include('maintenance.urls'))
 ]
 
 if settings.DEBUG:

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Maintenance Windows · Argus Monitoring{% endblock %}
+
+{% block content %}
+    <section class="mx-auto w-full min-w-0 max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
+        <a href="{% url 'maintenance_windows:list_maintenance_windows' %}" class="text-sm font-semibold text-teal-300 hover:text-teal-200">← Back to
+            All Maintenance Windows</a>
+        <header class="mt-6 flex flex-wrap items-center gap-4">
+            <h1 class="text-4xl font-semibold tracking-tight text-white sm:text-5xl">{{ maintenance_window.name }}</h1>
+            {% if maintenance_window.status == "upcoming" %}
+                <span class="argus-badge" data-status="pending">Upcoming</span>
+            {% elif maintenance_window.status == "ongoing" %}
+                <span class="argus-badge" data-status="ongoing">Ongoing</span>
+            {% else %}
+                <span class="argus-badge" data-status="resolved">Completed</span>
+            {% endif %}
+        </header>
+        <div class="mt-6 flex flex-wrap gap-3">
+            <a href="{% url 'maintenance_windows:edit_maintenance_window' maintenance_window.pk %}"
+               class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 hover:border-teal-300/50">Edit</a>
+            <a href="{% url 'maintenance_windows:delete_maintenance_window' maintenance_window.pk %}"
+               class="inline-flex min-h-11 items-center justify-center rounded-lg delete-action px-4 py-2 text-sm font-semibold">Delete</a>
+        </div>
+        <section class="mt-9 rounded-2xl border border-white/10 bg-[#111923] p-6 shadow-2xl shadow-black/20 sm:p-8">
+            <h2 class="text-lg font-semibold tracking-tight text-white">Maintenance Window information</h2>
+            <p class="mt-4 text-slate-300">
+                {% if maintenance_window.description %}
+                    {{ maintenance_window.description }}
+                {% endif %}
+            </p>
+            <dl class="detail-meta mt-6">
+                <div>
+                    <dt>Start time</dt>
+                    <dd>
+                        <time datetime="{{ maintenance_window.starts_at|date:'c' }}">{{ maintenance_window.starts_at|date:"M j, Y - H:i" }}</time>
+                        UTC
+                    </dd>
+                </div>
+                <div>
+                    <dt>End time</dt>
+                    <dd>
+                        <time datetime="{{ maintenance_window.ends_at|date:'c' }}">{{ maintenance_window.ends_at|date:"M j, Y - H:i" }}</time>
+                        UTC
+                    </dd>
+                </div>
+                <div>
+                    <dt>Created</dt>
+                    <dd>
+                        <time datetime="{{ maintenance_window.created_at|date:'c' }}">{{ maintenance_window.created_at|date:"M j, Y - H:i" }}</time>
+                        UTC
+                    </dd>
+                </div>
+                <div>
+                    <dt>Last modified</dt>
+                    <dd>
+                        <time datetime="{{ maintenance_window.updated_at|date:'c' }}">{{ maintenance_window.updated_at|date:"M j, Y - H:i" }}</time>
+                        UTC
+                    </dd>
+                </div>
+            </dl>
+        </section>
+        <section class="mt-6 rounded-2xl border border-white/10 bg-[#111923] p-6 shadow-2xl shadow-black/20 sm:p-8">
+            <h2 class="text-lg font-semibold tracking-tight text-white">Associated monitors</h2>
+            <ul class="mt-4 divide-y divide-white/8">
+                {% for monitor in maintenance_window.monitors.all %}
+                    <li class="py-4">{{ monitor.name }}</li>
+                {% endfor %}
+            </ul>
+        </section>
+    </section>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if form.instance.pk %}
+        Edit Maintenance Window Page · Argus Monitoring
+    {% else %}
+        Create Maintenance Window Page · Argus Monitoring
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <section class="mx-auto w-full min-w-0 max-w-3xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
+        <h1 class="text-4xl font-semibold tracking-tight text-white sm:text-5xl">
+            {% if form.instance.pk %}
+                Edit {{ form.instance.name }}
+            {% else %}
+                Create Maintenance Window Page
+            {% endif %}
+        </h1>
+        <form method="post" class="mt-9 space-y-6 rounded-2xl border border-white/10 bg-[#111923] p-6 shadow-2xl shadow-black/20 sm:p-8">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <ul role="list" class="rounded-lg border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-200">
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>{% endfor %}
+                </ul>
+            {% endif %}
+            <div class="form-field space-y-2">
+                <label for="form.name.id_for_label" class="font-semibold">Name</label>
+                {{ form.name }}
+                {% include "partials/feedback.html" with field=form.name %}
+            </div>
+            <div class="form-field space-y-2">
+                <label for="form.description.id_for_label" class="font-semibold">Description (optional)</label>
+                {{ form.description }}
+                {% include "partials/feedback.html" with field=form.description %}
+            </div>
+            <div class="form-field space-y-2">
+                <label for="form.monitors.id_for_label" class="font-semibold">Monitors (required)</label>
+                {{ form.monitors }}
+                {% include "partials/feedback.html" with field=form.monitors %}
+            </div>
+            <div class="form-field space-y-2">
+                <label for="form.starts_at.id_for_label" class="font-semibold">Start time</label>
+                {{ form.starts_at }}
+                {% include "partials/feedback.html" with field=form.starts_at %}
+            </div>
+            <div class="form-field space-y-2">
+                <label for="form.ends_at.id_for_label" class="font-semibold">End time</label>
+                {{ form.ends_at }}
+                {% include "partials/feedback.html" with field=form.ends_at %}
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <button type="submit"
+                        class="inline-flex items-center justify-center rounded-xl bg-teal-300 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-teal-200">
+                    {% if form.instance.pk %} Save {% else %} Create {% endif %}
+                </button>
+                <a href="{% if form.instance.pk %}
+                            {% url 'maintenance_windows:detail_maintenance_window' form.instance.pk %}
+                         {% else %}
+                            {% url 'maintenance_windows:list_maintenance_windows' %}
+                         {% endif %}"
+                   class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 hover:border-teal-300/50">Cancel</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

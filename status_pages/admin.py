@@ -11,7 +11,7 @@ class StatusPageAdmin(admin.ModelAdmin):
     search_fields = ["name", "slug", "owner__username"]
 
     def get_readonly_fields(self, request, obj=None):
-        return [f.name for f in self.model._meta.many_to_many]
+        return [f.name for f in [*self.model._meta.many_to_many, *self.model._meta.fields]]
 
     def has_add_permission(self, request):
         return False

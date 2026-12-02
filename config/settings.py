@@ -38,7 +38,8 @@ PROJECT_APPS = [
     'accounts',
     'monitors',
     'incidents',
-    'status_pages'
+    'status_pages',
+    'maintenance'
 ]
 
 INSTALLED_APPS = [
