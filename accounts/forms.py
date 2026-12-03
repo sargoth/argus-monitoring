@@ -1,5 +1,7 @@
+from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import UserCreationForm, AdminUserCreationForm, UserChangeForm
+from django.contrib.auth.forms import UserCreationForm, AdminUserCreationForm, UserChangeForm, PasswordResetForm, \
+    SetPasswordForm
 from django.forms import ModelForm, EmailField
 
 from accounts.mixins import CleanEmailMixin
@@ -27,3 +29,22 @@ class UserProfileUpdateForm(CleanEmailMixin, ModelForm):
     class Meta:
         model = UserModel
         fields = ["email", "display_name", "timezone"]
+
+
+class UserPasswordResetForm(PasswordResetForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["email"].widget.attrs.update({
+            "placeholder": "Enter the email you registered with"
+        })
+
+
+class UserSetPasswordForm(SetPasswordForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["new_password1"].widget.attrs.update({
+            "placeholder": "Enter your new password"
+        })
+        self.fields["new_password2"].widget.attrs.update({
+            "placeholder": "Confirm your new password"
+        })

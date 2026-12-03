@@ -20,6 +20,7 @@
                     {% url 'accounts:profile_edit' as profile_edit_url %}
                     {% if not profile_edit_url %}{% url 'accounts:edit_profile' as profile_edit_url %}{% endif %}
                     <a href="{{ profile_edit_url }}" class="inline-block rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-teal-300/50 hover:text-teal-200">Edit Profile</a>
+                    <a href="{% url 'accounts:password_reset' %}" class="inline-block rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-teal-300/50 hover:text-teal-200">Change Password</a>
                 </div>
             </div>
 
