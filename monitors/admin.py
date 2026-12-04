@@ -8,7 +8,19 @@ class MonitorAdmin(admin.ModelAdmin):
     list_display = ["name", "owner", "url", "status", "is_enabled", "created_at"]
     list_filter = ["status", "is_enabled", "created_at"]
     search_fields = ["name", "url", "owner__username"]
-    readonly_fields = ["status", "created_at", "updated_at"]
+    readonly_fields = ["status", "created_at", "updated_at", "tags", "next_check_at", "check_lease_expires_at"]
+
+    def get_readonly_fields(self, request, obj=None):
+        read_only_fields = super().get_readonly_fields(request, obj)
+
+        if obj is not None:
+            return read_only_fields + ["owner", "url", "is_enabled"]
+        return read_only_fields
+
+    def save_model(self, request, obj, form, change):
+        if not change:
+            super().save_model(request, obj, form, change)
+        obj.save(update_fields=["name", "updated_at"])
 
 
 @admin.register(Tag)
@@ -17,6 +29,13 @@ class TagAdmin(admin.ModelAdmin):
     list_filter = ["created_at"]
     search_fields = ["name", "owner__username"]
     readonly_fields = ["created_at"]
+
+    def get_readonly_fields(self, request, obj=None):
+        read_only_fields = super().get_readonly_fields(request, obj)
+
+        if obj is not None:
+            return read_only_fields + ["owner"]
+        return read_only_fields
 
 
 @admin.register(MonitorCheck)
