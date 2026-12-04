@@ -28,7 +28,12 @@ class CustomAdminUserChangeForm(CleanEmailMixin, UserChangeForm):
 class UserProfileUpdateForm(CleanEmailMixin, ModelForm):
     class Meta:
         model = UserModel
-        fields = ["email", "display_name", "timezone"]
+        fields = ["username", "email", "display_name", "timezone"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].disabled = True
+        self.fields["username"].help_text = "Username cannot be changed."
 
 
 class UserPasswordResetForm(PasswordResetForm):

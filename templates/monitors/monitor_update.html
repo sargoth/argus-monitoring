@@ -41,6 +41,12 @@
                     {% include "partials/feedback.html" with field=form.is_enabled %}
                 </div>
 
+                <div class="form-field">
+                    <label for="{{ form.current_status.id_for_label }}" class="mb-2 block text-sm font-medium text-slate-200">Current Status</label>
+                    {{ form.current_status }}
+                    {% include "partials/feedback.html" with field=form.current_status %}
+                </div>
+
                 <div class="form-field" role="group" aria-labelledby="tags-label" aria-describedby="tags-instructions">
                     <label id="tags-label" for="{{ form.tags.id_for_label }}" class="mb-2 block text-sm font-medium text-slate-200">Tags (optional)</label>
                     <p id="tags-instructions" class="field-help mb-2">Choose any tags that apply. On a desktop, hold Ctrl (Command on Mac) while clicking to add or remove individual tags.</p>

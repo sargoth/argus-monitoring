@@ -28,6 +28,14 @@ class TagForm(forms.ModelForm):
 
 
 class MonitorForm(forms.ModelForm):
+    current_status = forms.CharField(
+        max_length=200,
+        label="Current status",
+        disabled=True,
+        required=False,
+        help_text="This status is updated automatically."
+    )
+
     class Meta:
         model = Monitor
         fields = ["name", "url", "is_enabled", "tags"]
@@ -41,3 +49,6 @@ class MonitorForm(forms.ModelForm):
                 "Changing the URL will permanently delete all previous monitoring checks"
                 " and incidents and reset the monitor's status to Pending."
             )
+            self.initial["current_status"] = self.instance.get_status_display()
+        else:
+            self.fields.pop("current_status")
