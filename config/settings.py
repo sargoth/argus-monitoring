@@ -12,9 +12,10 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 import os
-import accounts
+
 
 load_dotenv()
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -26,10 +27,31 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv("DJANGO_DEBUG").lower() == "true"
+if not SECRET_KEY:
+    raise ImproperlyConfigured('SECRET_KEY cannot be empty.')
 
-ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',')
+# SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = os.getenv('DJANGO_DEBUG', 'False').lower() == 'true'
+ENVIRONMENT = os.getenv('DJANGO_ENV', 'development')
+IS_PRODUCTION = ENVIRONMENT == 'production'
+
+ALLOWED_HOSTS = [h.strip() for h in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',') if h.strip()]
+
+if ENVIRONMENT not in ['development', 'production']:
+    raise ImproperlyConfigured('DJANGO_ENV must set to development or production.')
+
+if IS_PRODUCTION and DEBUG:
+    raise ImproperlyConfigured('DEBUG cannot be enabled while in a production environment.')
+
+if IS_PRODUCTION and (not ALLOWED_HOSTS or '*' in ALLOWED_HOSTS):
+    raise ImproperlyConfigured('Setting allowed hosts to everyone (*) or empty iterable in production is not allowed.')
+
+SECURE_SSL_REDIRECT = IS_PRODUCTION
+SESSION_COOKIE_SECURE = IS_PRODUCTION
+CSRF_COOKIE_SECURE = IS_PRODUCTION
+SECURE_HSTS_SECONDS = 300 if IS_PRODUCTION else 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SECURE_HSTS_PRELOAD = False
 
 # Application definition
 PROJECT_APPS = [
@@ -86,13 +108,13 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv('DB_NAME'),
-        "USER": os.getenv('DB_USER'),
-        "PASSWORD": os.getenv('DB_PASSWORD'),
-        "HOST": os.getenv('DB_HOST'),
-        "PORT": os.getenv('DB_PORT'),
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.getenv('DB_NAME'),
+        'USER': os.getenv('DB_USER'),
+        'PASSWORD': os.getenv('DB_PASSWORD'),
+        'HOST': os.getenv('DB_HOST'),
+        'PORT': os.getenv('DB_PORT'),
     }
 }
 
@@ -128,47 +150,47 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [
     BASE_DIR / 'static'
 ]
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'monitors:list_monitors'
 LOGOUT_REDIRECT_URL = 'accounts:login'
 
 CELERY_BROKER_URL = os.getenv(
-    "CELERY_BROKER_URL",
-    "redis://127.0.0.1:6379/0"
+    'CELERY_BROKER_URL',
+    'redis://127.0.0.1:6379/0'
 )
 
 CELERY_BEAT_SCHEDULE = {
-    "dispatch-due-monitor-checks": {
-        "task": "monitors.tasks.dispatch_due_monitor_checks",
-        "schedule": 60
+    'dispatch-due-monitor-checks': {
+        'task': 'monitors.tasks.dispatch_due_monitor_checks',
+        'schedule': 60
     }
 }
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
-        "OPTIONS": {
-            "host": os.getenv("EMAIL_HOST"),
-            "port": int(os.getenv("EMAIL_PORT")),
-            "username": os.getenv("EMAIL_HOST_USER"),
-            "password": os.getenv("EMAIL_HOST_PASSWORD"),
-            "use_tls": os.getenv("EMAIL_USE_TLS").lower() == "true",
-            "timeout": int(os.getenv("EMAIL_TIMEOUT")),
+    'default': {
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {
+            'host': os.getenv('EMAIL_HOST'),
+            'port': int(os.getenv('EMAIL_PORT', 587)),
+            'username': os.getenv('EMAIL_HOST_USER'),
+            'password': os.getenv('EMAIL_HOST_PASSWORD'),
+            'use_tls': os.getenv('EMAIL_USE_TLS', 'True').lower() == 'true',
+            'timeout': int(os.getenv('EMAIL_TIMEOUT', 10)),
         },
     },
 }
 
-DEFAULT_FROM_EMAIL = (os.getenv("DEFAULT_FROM_EMAIL"))
+DEFAULT_FROM_EMAIL = (os.getenv('DEFAULT_FROM_EMAIL'))
 
-PASSWORD_RESET_TIMEOUT = 30
+PASSWORD_RESET_TIMEOUT = 1800
