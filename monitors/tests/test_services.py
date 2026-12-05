@@ -5,7 +5,7 @@ from django.test import TestCase, SimpleTestCase
 from model_bakery import baker
 from django.core.exceptions import ValidationError
 from monitors.models import Monitor, MonitorCheck
-from monitors.services import HttpCheckResult, execute_monitor_check
+from monitors.services import HttpCheckResult, execute_monitor_check, execute_http_check
 from monitors.validators import resolve_public_ips
 
 
@@ -86,6 +86,14 @@ class MonitorServiceTests(TestCase):
             self.assertEqual(self.monitor.status, Monitor.Status.PENDING)
             self.assertFalse(MonitorCheck.objects.filter(monitor=self.monitor).exists())
 
+
+class HttpCheckServiceTests(SimpleTestCase):
+    def test_invalid_port_is_rejected_before_dns_resolution_during_http_check_service_execution(self):
+        with patch("monitors.services.resolve_public_ips") as mock_check:
+            with self.assertRaises(ValidationError):
+                execute_http_check("http://example.com:2087")
+        mock_check.assert_not_called()
+        
 
 class DnsResolutionTests(SimpleTestCase):
     def test_dns_resolution_rejects_private_ip(self):

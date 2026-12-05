@@ -28,8 +28,10 @@ def validate_monitoring_url(url: str) -> None:
         raise ValidationError("No domain provided. Please provide a valid URL.")
     if split_url.username is not None or split_url.password is not None:
         raise ValidationError("URLs containing embedded credentials are not allowed.")
-    if port == 0:
-        raise ValidationError("Invalid URL or port. Please provide a valid URL.")
+
+    expected_port = 80 if split_url.scheme == "http" else 443
+    if port != expected_port and port is not None:
+        raise ValidationError("Only ports 80 and 443 are permitted.")
 
     hostname = split_url.hostname.removesuffix(".")
     if hostname == "localhost" or hostname.endswith(".localhost"):
