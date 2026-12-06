@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.db.models.functions import Lower
@@ -7,8 +8,11 @@ from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.views.generic.list import ListView
 
+from django.conf import settings
 from monitors.forms import TagForm, MonitorForm
 from monitors.models import Tag, Monitor
+
+User = get_user_model()
 
 
 class TagCreateView(LoginRequiredMixin, CreateView):
@@ -91,8 +95,17 @@ class MonitorCreateView(LoginRequiredMixin, CreateView):
         return kwargs
 
     def form_valid(self, form):
-        form.instance.owner = self.request.user
-        return super().form_valid(form)
+        with transaction.atomic():
+            User.objects.select_for_update().get(pk=self.request.user.pk)
+            num_monitors = Monitor.objects.filter(owner=self.request.user).count()
+            if num_monitors >= settings.MAX_MONITORS_PER_USER:
+                form.add_error(
+                    None,
+                    f"You have reached the maximum number of monitors allowed per account ({settings.MAX_MONITORS_PER_USER})."
+                )
+                return self.form_invalid(form)
+            form.instance.owner = self.request.user
+            return super().form_valid(form)
 
 
 class MonitorDetailView(LoginRequiredMixin, DetailView):
