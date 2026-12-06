@@ -109,10 +109,12 @@ def execute_http_check(url: str) -> HttpCheckResult:
 
     def create_socket(purpose, address):
         try:
+            flag = getattr(socket, "SOCK_CLOEXEC", 0)
+            normalized_socket_type = address.socktype & ~flag
             if (
                 purpose != pycurl.SOCKTYPE_IPCXN
                 or address.family not in (socket.AF_INET, socket.AF_INET6)
-                or address.socktype != socket.SOCK_STREAM
+                or normalized_socket_type != socket.SOCK_STREAM
                 or address.protocol != socket.IPPROTO_TCP
             ):
                 return pycurl.SOCKET_BAD
