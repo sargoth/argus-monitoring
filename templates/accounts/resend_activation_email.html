@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %} Resend Activation Email · Argus Monitoring{% endblock %}
+
+{% block content %}
+    <section class="relative flex flex-1 items-center overflow-hidden" aria-labelledby="page-heading">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(45,212,191,0.08),transparent_60%)]"></div>
+        <div class="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-2 lg:gap-20 lg:py-20">
+            <div class="min-w-0">
+                <p class="text-teal-300 mb-6 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em]"><span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-current"></span> Account verification</p>
+                <h1 id="page-heading" class="max-w-lg text-4xl font-semibold leading-[1.12] tracking-tight text-white sm:text-5xl">Your workspace.<br>One step<br><span class="text-teal-300">closer.</span></h1>
+                <p class="text-slate-400 mt-6 max-w-md text-base leading-relaxed">Verify your email address to get started with website uptime monitoring and incident management.</p>
+                <p class="text-slate-500 mt-5 text-xs">Built for the moments when every minute matters.</p>
+            </div>
+            <div class="border-white/10 bg-[#111923] min-w-0 rounded-2xl border p-6 shadow-2xl shadow-black/20 sm:p-8" aria-labelledby="verification-heading">
+                <p class="text-teal-300 mb-3 text-xs font-semibold uppercase tracking-[0.16em]">Your Argus account</p>
+                <h2 id="verification-heading" class="text-2xl font-semibold tracking-tight text-white">Resend activation email</h2>
+                <p class="text-slate-400 mt-2 text-sm leading-relaxed">Enter your email address. If an account is pending verification for that address, an activation email will be sent.</p>
+                <form action="{% url 'accounts:resend_activation_email' %}" method="post" class="mt-7 space-y-5">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <ul role="alert"
+                            class="rounded-lg border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-200">
+                            {% for error in form.non_field_errors %}
+                                <li>{{ error }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                    <div class="form-field space-y-2">
+                        <label for="{{ form.email.id_for_label }}" class="mb-2 block text-sm font-medium text-slate-200">Email Address</label>
+                        {{ form.email }}
+                        {% include "partials/feedback.html" with field=form.email %}
+                    </div>
+                    <button type="submit" class="bg-teal-300 text-slate-950 text-center hover:bg-teal-200 focus-visible:outline-teal-200 flex w-full items-center justify-center gap-3 rounded-xl px-5 py-3 text-sm font-semibold transition">Send activation email <span aria-hidden="true">→</span></button>
+                </form>
+                <p class="mt-6 text-center text-sm"><a href="{% url 'accounts:login' %}" class="text-teal-300 hover:text-teal-200 rounded-sm font-medium underline underline-offset-4">Back to login</a></p>
+            </div>
+        </div>
+    </section>
+{% endblock %}

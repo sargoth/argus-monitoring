@@ -53,3 +53,15 @@ class UserSetPasswordForm(SetPasswordForm):
         self.fields["new_password2"].widget.attrs.update({
             "placeholder": "Confirm your new password"
         })
+
+
+class ResendActivationEmailForm(forms.Form):
+    email = forms.EmailField(required=True)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["email"].widget.attrs.update({
+            "placeholder": "Enter your email address",
+            "autocomplete": "email"
+        })
+        self.fields["email"].help_text = "Activation links expire after 24 hours."

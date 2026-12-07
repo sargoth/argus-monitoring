@@ -64,6 +64,7 @@
             </div>
                 <button type="submit" class="flex w-full items-center justify-center gap-3 rounded-xl bg-teal-300 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-teal-200 focus-visible:outline-teal-200">Sign in <span aria-hidden="true">→</span></button>
             </form>
+            <p class="mt-5 text-center text-xs text-slate-400"><a href="{% url 'accounts:resend_activation_email' %}" class="rounded-sm underline underline-offset-4 hover:text-teal-200">Resend activation email</a></p>
             <p class="mt-6 text-center text-sm text-slate-400">New to Argus? <a href="{% url 'accounts:register' %}" class="rounded-sm font-medium text-teal-300 underline underline-offset-4 hover:text-teal-200">Create an account</a></p>
         </div>
     </div>

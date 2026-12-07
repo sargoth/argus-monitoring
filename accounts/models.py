@@ -18,6 +18,9 @@ class User(AbstractUser):
     email = models.EmailField(
         blank=False
     )
+    email_verification_pending = models.BooleanField(
+        default=False
+    )
 
     class Meta:
         constraints = [

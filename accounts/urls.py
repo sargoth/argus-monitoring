@@ -8,6 +8,11 @@ urlpatterns = [
     path('register/', views.UserRegistrationView.as_view(), name='register'),
     path('login/', views.UserLoginView.as_view(), name='login'),
     path('logout/', views.UserLogoutView.as_view(), name='logout'),
+    path('activate/', include([
+        path('resend/', views.ResendActivationEmailView.as_view(), name='resend_activation_email'),
+        path('<str:token>/', views.UserActivationView.as_view(), name='activate')
+    ])),
+    path('register/completed/', views.UserRegistrationCompletedView.as_view(), name='registration_completed'),
     path('profile/', include([
         path('', views.UserProfileView.as_view(), name='profile'),
         path('edit/', views.UserProfileUpdateView.as_view(), name='edit_profile')
