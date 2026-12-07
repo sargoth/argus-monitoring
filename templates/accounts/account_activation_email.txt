@@ -1,0 +1,11 @@
+{% autoescape off %}
+Hello,
+
+Welcome to Argus Monitoring! Please visit the following URL in order to activate your account:
+{{ activation_url }}
+
+This link expires in 24 hours.
+
+Sincerely,
+Argus Monitoring Team
+{% endautoescape %}
